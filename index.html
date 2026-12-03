@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>남김없는 급식판 대작전</title>
+<style>
+/* 부여 엽전 퀘스트와 같은 앱 화면 구조: 위 상태바, 가는 선, 그림자 없는 면, 한 가지 강조색
+   식판 은회색 바탕 위에 먹색 글자, 에너지는 초록, 탄소 기준선은 빨강 하나만 쓴다
+   글꼴은 Paperlogy 세 굵기 */
+@font-face{font-family:"Paperlogy";src:url("fonts/Paperlogy-4Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("fonts/Paperlogy-6SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("fonts/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f2,#111614);--card:light-dark(#ffffff,#18201d);--tray:light-dark(#e7eae7,#222b28);
+--ink:light-dark(#16201c,#e9eeeb);--sub:light-dark(#69736f,#97a39e);--line:light-dark(#dde1dd,#2b3532);
+--green:light-dark(#2b7651,#7fcca0);--greenbg:light-dark(#e6f1ea,#1c2f25);--red:light-dark(#d4432f,#ff7d69);--redbg:light-dark(#fbeae6,#35211d);
+--block:light-dark(#8a949b,#8d999f);--gold:light-dark(#a8781b,#e5bc62);--rice:light-dark(#f7f1e2,#3a3528);--riceline:light-dark(#cdbf9b,#7d7357)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Paperlogy","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+button:hover:not(:disabled){border-color:var(--sub)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.main{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:800}
+button.big{min-height:52px;font-size:16px;padding:0 24px}
+button:disabled{opacity:.35;cursor:default}
+input{font:inherit;font-size:16px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;width:100%}
+label{font-weight:600;font-size:13px;color:var(--sub);display:block;margin:16px 0 6px}
+.wrap{max-width:1120px;margin:auto;padding:0 max(4vw,16px)}
+.step{color:var(--sub);font-weight:600;font-size:13px}
+.small{font-size:13px;color:var(--sub)}
+.hint{color:var(--sub);margin:0 0 16px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;margin:2px 0 6px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+/* 소개 */
+.hero{max-width:620px;margin:0 auto;padding:44px 0 24px}
+.hero p.lead{font-size:16px;color:var(--sub);margin:0 0 22px}
+.art{border:1px solid var(--line);background:var(--tray);border-radius:22px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;margin:0 0 22px}
+.art .cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.art .cell{background:var(--card);border-radius:12px;height:104px;display:grid;place-items:center;align-content:center;gap:10px;padding:8px;text-align:center}
+.art .cell b{font-size:14px;font-weight:600}.art .rice{display:flex;gap:4px}.art .rice i{width:15px;height:15px;border-radius:50%;background:var(--rice);border:1px solid var(--riceline)}.art .rice i.left{background:var(--redbg);border-color:var(--red)}
+.art .wide{grid-column:1/-1;height:52px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px;border-radius:12px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--card);border-radius:12px;padding:8px;align-content:end}
+.mini i{height:9px;border-radius:2px;background:var(--tray)}.mini i.f{background:var(--block)}.mini i.d{background:var(--redbg)}.mini .lim{grid-column:1/-1;height:2px;background:var(--red)}
+.cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.rules{max-width:620px;margin:0 auto;padding-bottom:48px;display:grid;gap:0;border-top:1px solid var(--line)}
+.rules .panel{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+.rules .panel b{font-size:15px;font-weight:800}
+.rules .panel p{margin:0;color:var(--sub);font-size:14px}
+.cover{position:relative;min-height:calc(min(100vw,1700px) * .611 + 250px);background:var(--bg) url("img/hero.jpg") center bottom/min(100%,1700px) auto no-repeat;border-bottom:1px solid var(--line)}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0,var(--bg) 250px,color-mix(in srgb,var(--bg) 0%,transparent) 400px)}
+.cover-in{position:relative;max-width:620px;margin:0 auto;padding:40px 16px 0}
+.mascot{display:flex;align-items:center;gap:12px;margin:0 0 14px}.mascot img{width:84px;height:auto;flex:none}.mascot span{position:relative;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--sub)}.mascot span::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;background:#fff;border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateY(-50%) rotate(45deg)}.end-ms{display:block;width:120px;height:auto;margin:0 auto 6px}
+.cover .lead{font-size:16px;color:var(--sub);margin:0 0 20px}
+@media(max-width:600px){.cover{min-height:calc(100vw * .611 + 470px)}.cover::before{background:linear-gradient(180deg,var(--bg) 0,var(--bg) 450px,color-mix(in srgb,var(--bg) 0%,transparent) 520px)}}
+.rules{margin-top:32px!important}
+/* 참가 */
+.flow{max-width:560px;margin:28px auto 48px;padding:0 16px}
+.choice{display:grid;gap:8px;margin-top:6px}
+.choice button{min-height:76px;border-radius:12px;text-align:left;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
+.choice button b{font-size:17px;font-weight:800}.choice button span{color:var(--sub);font-size:13px;font-weight:400;grid-column:1}
+.choice button::after{content:"›";grid-row:1/3;grid-column:2;font-size:24px;color:var(--sub)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--bg)}
+.seg button{border:none;background:transparent;min-height:38px;font-weight:600;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.rooms{display:grid;margin-top:14px;border-top:1px solid var(--line)}
+.room{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.room .t{flex:1;font-weight:800}.room .t span{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.code{font-size:clamp(32px,6vw,44px);font-weight:800;letter-spacing:.14em;margin:2px 0 6px}
+.people{display:grid;margin:16px 0;border-top:1px solid var(--line)}
+.person{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);font-weight:600}
+.tag{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--green);color:var(--green)}
+.tag.gray{border-color:var(--line);color:var(--sub)}
+.back{background:none;border:none;color:var(--sub);padding:0;min-height:36px;font-weight:400}
+.err{color:var(--red);min-height:1.5em;margin:8px 0 0;font-size:14px}
+/* 게임 */
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px 0 12px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.top h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.days{display:flex;gap:4px}
+.days span{width:42px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:600;font-size:13px;border:1px solid var(--line);color:var(--sub)}
+.days span.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.days span.done{background:var(--tray);border-color:var(--tray);color:var(--ink)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;padding-bottom:40px}
+.menus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--tray);padding:8px;border-radius:16px}
+.menu{background:var(--card);border-radius:10px;padding:14px 8px;text-align:center;border:none;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:400}
+.menu:disabled{opacity:1;cursor:default}
+.menu:not(:disabled){outline:1px dashed var(--sub);outline-offset:-5px}
+.menu .no{font-size:12px;color:var(--sub)}.menu .nm{font-weight:800;font-size:17px;line-height:1.25}
+.menu .cb{font-size:13px;color:var(--sub)}.menu .cb b{color:var(--red);font-size:20px;font-weight:800}
+.bl{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.bl i{width:14px;height:8px;background:var(--block);border-radius:2px}
+.players{display:grid;margin-top:14px;border-top:1px solid var(--line)}
+.pl{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr)) 116px;gap:8px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.pl.me{background:var(--greenbg);border-radius:10px;border-bottom-color:transparent}
+.who{font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.stp{display:flex;align-items:center;justify-content:center;gap:4px}
+.stp button{min-height:36px;width:36px;padding:0;font-size:18px;border-radius:8px}
+.stp span{width:28px;text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.tok{display:flex;gap:4px;justify-content:center;min-height:16px;margin-bottom:4px}.tok i{width:16px;height:16px;border-radius:50%;background:var(--rice);border:1px solid var(--riceline)}
+.tok i.eat{background:var(--greenbg);border-color:var(--green)}.tok i.left{background:var(--redbg);border-color:var(--red)}
+.res{font-size:13px;text-align:right;line-height:1.4;color:var(--sub)}.res b{font-size:16px;color:var(--ink)}
+.hun{display:inline-grid;place-items:center;width:40px;height:50px;border-radius:8px;background:var(--card);color:var(--ink);font-weight:800;font-size:22px;border:1.5px solid var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.bar .sp{flex:1}
+.extra{display:flex;gap:5px;align-items:center;color:var(--sub);font-weight:600;font-size:13px}
+.extra i{width:16px;height:22px;border-radius:4px;background:var(--gold)}.extra i.used{background:var(--tray)}
+aside{display:grid;gap:16px;align-content:start}
+.thermo{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--tray);padding:8px;border-radius:12px}
+.thermo div{height:14px;border-radius:3px;background:var(--card)}
+.thermo div.f{background:var(--block)}
+.thermo div.danger{background:var(--redbg)}.thermo div.danger.f{background:var(--red)}
+.thermo .lim{grid-column:1/-1;height:2px;background:var(--red);border-radius:1px;margin:2px 0}
+.tnum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.tnum b{font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.tnum b.over{color:var(--red)}
+.erow{display:grid;grid-template-columns:10px minmax(0,1fr) 26px;gap:10px;align-items:center;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}
+.etrack{height:8px;background:var(--tray);border-radius:4px;position:relative;overflow:hidden}
+.etrack span{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .5s}
+.etrack::after{content:"";position:absolute;left:88%;top:0;bottom:0;width:2px;background:var(--ink)}
+.log{font-size:13px;color:var(--sub);margin:6px 0 0;padding-left:18px}
+.end{text-align:center;padding:28px 8px}.end h2{font-size:32px}
+.win{color:var(--green)}.lose{color:var(--red)}
+.wait{color:var(--sub);font-size:13px}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.rules .panel{grid-template-columns:minmax(0,1fr);gap:2px}aside{grid-template-columns:minmax(0,1fr)}.pl{grid-template-columns:repeat(3,minmax(0,1fr))}.pl .who{grid-column:1/-1}.pl .res{grid-column:1/-1;text-align:left}.menu{min-height:116px}.menu .nm{font-size:14px}.art{grid-template-columns:minmax(0,1fr) 56px}.art .cell{height:88px}.cta{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.etrack span{transition:none}}
+</style>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/net.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const MENUS=[["소불고기",6],["소고기미역국",6],["새우튀김",6],["제육볶음",3],["돈가스",3],["닭볶음",3],["닭강정",3],["쌀밥",2],["볶음밥",2],["달걀말이",2],["달걀찜",2],["두부조림",2],["우유",2],["식빵",1],["스파게티",1],["잔치국수",1],["감자조림",1],["감자국",1],["바나나",1],["토마토샐러드",1]].map((m,i)=>({no:i+1,name:m[0],c:m[1]}));
+const DAYS=["월","화","수","목","금"],COLORS=["#e05a47","#3d7fd9","#3aa36b","#9a5ad1"],LIMIT=30,GOAL=22,ORD=["첫째","둘째","셋째"];
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const pad=n=>String(n).padStart(2,"0");
+
+/* ---------- 게임 규칙 (한 기기 모드와 방장이 같이 씀) ---------- */
+function newGame(n){return{ph:"menu",day:0,n,today:[],open:[false,false,false],hun:[],energy:Array(n).fill(0),blocks:0,cards:3,extra:Array(n).fill(false),log:[],end:null}}
+function defaultEat(serve,h){let r=h;return serve.map(x=>{const e=Math.min(x,r);r-=e;return e})}
+function leftBlocks(G,c){return c.serve.reduce((s,x,m)=>s+(x-c.eat[m])*MENUS[G.today[m]].c,0)}
+function extraOk(G,c,s){return sum(c.eat)===sum(c.serve)&&G.hun[s]>sum(c.serve)}
+function endDay(G,C){
+  let add=0;
+  for(let s=0;s<G.n;s++){G.energy[s]+=sum(C[s].eat)+(G.extra[s]?1:0);add+=leftBlocks(G,C[s])}
+  G.blocks+=add;
+  G.log.push(DAYS[G.day]+": "+G.today.map(i=>MENUS[i].name).join(", ")+", 탄소 +"+add+"블록");
+  if(G.log.length>5)G.log.shift();
+  if(G.blocks>LIMIT){G.end="carbon";G.ph="end";return}
+  if(G.day===4){G.end=G.energy.every(e=>e>=GOAL)?"win":"energy";G.ph="end";G.day=5;return}
+  G.day++;G.ph="menu";G.open=[false,false,false];G.extra=Array(G.n).fill(false);
+}
+
+/* ---------- 화면 상태 ---------- */
+let V={view:"intro",tab:"pub",err:"",nick:"",title:"",pub:true,code:""};
+let R=null,roomReady=false,lobbyPeers=[];
+let NET=null; // {G:room, code, host:bool, title, pub, peers, hostPeer, my:{...}}
+let L=null;   // 한 기기 모드 {G, C, deck, hunger}
+let H=null;   // 방장 전용 {deck, hunger}
+
+/* ---------- 공통 그림 ---------- */
+function thermo(blocks){let h="";for(let r=12;r>=1;r--){for(let c=0;c<3;c++){const n=(r-1)*3+c+1;h+=`<div class="${n<=blocks?"f":""} ${r>10?"danger":""}"></div>`}if(r===11)h+=`<div class="lim"></div>`}return h}
+function aside(G,names){
+  return `<aside>
+  <div class="panel"><div class="tnum"><span><span class="step">지구 온도계</span><br><span class="small">빨간 선 30블록을 넘으면 패배</span></span><b class="${G.blocks>LIMIT?"over":""}">${G.blocks}</b></div><div class="thermo">${thermo(G.blocks)}</div></div>
+  <div class="panel"><div class="step">에너지 점수</div><div class="small">초록 선 22칸 이상이 목표</div>
+  ${G.energy.map((e,s)=>`<div class="erow" title="${esc(names[s])}"><span class="dot" style="background:${COLORS[s]}"></span><div class="etrack"><span style="width:${Math.min(e,25)/25*100}%;background:${COLORS[s]}"></span></div><span>${e}</span></div>`).join("")}</div>
+  <div class="panel"><div class="step">급식 기록</div><ol class="log">${G.log.length?G.log.map(l=>`<li>${esc(l)}</li>`).join(""):"<li>아직 기록이 없어요</li>"}</ol></div></aside>`}
+function menuCard(G,i,canFlip){
+  const m=MENUS[G.today[i]],open=G.open[i];
+  return `<button class="menu" ${canFlip&&!open?`data-a="flip" data-i="${i}"`:"disabled"}>
+    <span class="no">${ORD[i]} 메뉴 ${pad(m.no)}</span><span class="nm">${m.name}</span>
+    ${open?`<span class="cb">남김 1개당 <b>${m.c}</b>블록</span><span class="bl">${"<i></i>".repeat(m.c)}</span>`:`<span class="cb">탄소 금고<br><b style="color:var(--sub)">?</b></span>`}</button>`}
+
+/* 게임 판: G 상태, C 각 자리의 선택, ctl(s) 조작 가능 여부, host 진행 권한, names */
+function board(G,C,ctl,host,names,note){
+  const d=DAYS[Math.min(G.day,4)]+"요일";
+  const top=`<div class="top"><div><div class="step">${note}</div><h1>남김없는 급식판 대작전</h1></div><div class="days">${DAYS.map((x,i)=>`<span class="${i<G.day?"done":i===G.day&&G.ph!=="end"?"on":""}">${x}</span>`).join("")}</div></div>`;
+  const who=s=>`<div class="who"><span class="dot" style="background:${COLORS[s]}"></span>${esc(names[s])}</div>`;
+  let st="";
+  if(G.ph==="end"){
+    const win=G.end==="win";
+    st=`<div class="end"><img class="end-ms" src="img/sakssak_${win?"happy":"worry"}.svg" alt="싹싹이"><div class="step">${G.end==="carbon"?d+" 급식 중":"금요일 급식 끝"}</div><h2 class="${win?"win":"lose"}">${win?"모두 성공!":"다시 도전!"}</h2>
+    <p class="hint">${win?`모두 에너지 ${GOAL}칸 이상, 온도계 ${G.blocks}블록으로 지구를 지켰어요.`:G.end==="carbon"?`남긴 음식의 탄소가 ${G.blocks}블록 쌓여 빨간 선을 넘었어요.`:`에너지 ${GOAL}칸을 채우지 못한 모둠원이 있어요.`}</p>
+    ${host?`<button class="main" data-a="again">다시 하기</button>`:`<p class="wait">방장이 새 게임을 시작하면 이어서 할 수 있어요.</p>`}</div>`;
+  }else if(G.ph==="menu"){
+    st=`<div class="step">${d}, 1단계 오늘의 메뉴</div><h2>어느 메뉴의 탄소가 가장 클까요?</h2>
+    <p class="hint">탄소 금고는 배식이 끝난 뒤에 열려요. 모둠이 함께 탄소 순위를 예측해 보세요.</p>
+    <div class="menus">${[0,1,2].map(i=>menuCard(G,i,false)).join("")}</div>
+    <div class="bar"><span class="sp"></span>${host?`<button class="main" data-a="next">배식하러 가기</button>`:`<span class="wait">방장이 진행 중이에요</span>`}</div>`;
+  }else if(G.ph==="open"){
+    const all=G.open.every(Boolean);
+    st=`<div class="step">${d}, 3단계 탄소 금고 열기</div><h2>내가 받은 음식의 탄소는?</h2>
+    <p class="hint">배식이 끝났어요. ${host?"메뉴를 하나씩 눌러":"방장이"} 탄소 금고를 열면 남긴 토큰 1개마다 쌓일 블록 수가 공개돼요.</p>
+    <div class="menus">${[0,1,2].map(i=>menuCard(G,i,host)).join("")}</div>
+    <div class="players">${C.map((c,s)=>`<div class="pl">${who(s)}${c.serve.map(x=>`<div class="stp"><span>${x}</span></div>`).join("")}<div class="res">받은 토큰 <b>${sum(c.serve)}개</b></div></div>`).join("")}</div>
+    <div class="bar"><span class="sp"></span>${host?`<button class="main" data-a="next" ${all?"":"disabled"}>배고픔 카드 공개</button>`:`<span class="wait">방장이 진행 중이에요</span>`}</div>`;
+  }else{
+    const menus=`<div class="menus">${[0,1,2].map(i=>menuCard(G,i,false)).join("")}</div>`;
+    if(G.ph==="serve"){
+      const done=C.filter(c=>c.sd).length;
+      st=`<div class="step">${d}, 2단계 배식</div><h2>메뉴마다 몇 개 받을까요?</h2>
+      <p class="hint">배고픔 카드는 배식이 끝난 뒤에 공개돼요. 메뉴마다 1~3개를 골라요.</p>${menus}
+      <div class="players">${C.map((c,s)=>`<div class="pl ${ctl(s)&&NET?"me":""}">${who(s)}${c.serve.map((x,m)=>`<div class="stp">${ctl(s)&&!c.sd?`<button data-a="sv" data-s="${s}" data-m="${m}" data-d="-1" aria-label="줄이기" ${x<=1?"disabled":""}>−</button>`:""}<span>${x}</span>${ctl(s)&&!c.sd?`<button data-a="sv" data-s="${s}" data-m="${m}" data-d="1" aria-label="늘리기" ${x>=3?"disabled":""}>+</button>`:""}</div>`).join("")}
+        <div class="res">받은 토큰 <b>${sum(c.serve)}개</b><br>${NET?(c.sd?`<span class="tag">완료</span>`:ctl(s)?`<button data-a="sd" data-s="${s}" style="min-height:36px;margin-top:4px">배식 완료</button>`:`<span class="tag gray">고르는 중</span>`):""}</div></div>`).join("")}</div>
+      <div class="bar">${NET?`<span class="wait">${done}/${C.length}명 완료</span>`:""}<span class="sp"></span>${host?`<button class="main" data-a="next">${NET&&done<C.length?"기다리지 않고 ":""}배식 마치기</button>`:""}</div>`;
+    }else{
+      const done=C.filter(c=>c.ed).length;
+      st=`<div class="step">${d}, 4단계 배고픔 확인과 먹기</div><h2>무엇부터 먹을지 정해요</h2>
+      <p class="hint">배고픔 카드 수만큼만 먹을 수 있어요. 남긴 토큰은 그 메뉴의 블록 수만큼 탄소가 돼요.</p>${menus}
+      <div class="players">${C.map((c,s)=>{const room=G.hun[s]-sum(c.eat),lb=leftBlocks(G,c),me=ctl(s)&&!c.ed;
+        const canEx=G.cards>0&&!G.extra[s]&&!c.ex&&extraOk(G,c,s);
+        return `<div class="pl ${ctl(s)&&NET?"me":""}">${who(s)}${c.serve.map((x,m)=>`<div><div class="tok">${Array.from({length:x},(_,k)=>`<i class="${k<c.eat[m]?"eat":"left"}"></i>`).join("")}</div>
+        <div class="stp">${me?`<button data-a="et" data-s="${s}" data-m="${m}" data-d="-1" aria-label="덜 먹기" ${c.eat[m]<=0?"disabled":""}>−</button>`:""}<span>${c.eat[m]}</span>${me?`<button data-a="et" data-s="${s}" data-m="${m}" data-d="1" aria-label="더 먹기" ${c.eat[m]>=x||room<=0?"disabled":""}>+</button>`:""}</div></div>`).join("")}
+        <div class="res"><span class="hun" title="배고픔 카드">${G.hun[s]}</span><br>${lb?`<span style="color:var(--red)">남김 ${lb}블록</span>`:"남김 없음"}
+        ${G.extra[s]?"<br><b style='color:var(--gold)'>추가 배식 +1</b>":c.ex?"<br><span class='wait'>추가 배식 요청 중</span>":me&&canEx?`<br><button data-a="ex" data-s="${s}" style="min-height:36px;margin-top:4px">추가 배식</button>`:""}
+        ${NET?(c.ed?`<br><span class="tag">완료</span>`:me?`<br><button data-a="ed" data-s="${s}" style="min-height:36px;margin-top:4px">다 먹었어요</button>`:`<br><span class="tag gray">먹는 중</span>`):""}</div></div>`}).join("")}</div>
+      <div class="bar"><span class="extra">추가 배식 ${[0,1,2].map(i=>`<i class="${i>=G.cards?"used":""}"></i>`).join("")}</span>${NET?`<span class="wait">${done}/${C.length}명 완료</span>`:""}<span class="sp"></span>${host?`<button class="main" data-a="next">${NET&&done<C.length?"기다리지 않고 ":""}하루 마치기</button>`:""}</div>`;
+    }
+  }
+  return `<div class="wrap">${top}<div class="game"><section class="panel" aria-live="polite">${st}</section>${aside(G,names)}</div></div>`;
+}
+
+/* ---------- 소개와 참가 화면 ---------- */
+function intro(){
+  return `<section class="cover"><div class="cover-in">
+    <div class="mascot"><img src="img/sakssak.svg" alt="마스코트 싹싹이"><span>안녕! 나는 싹싹이야. 오늘 급식도 남김없이 싹싹 비워 보자!</span></div>
+    <div class="step">초등 고학년 4인 협력 보드게임</div><h1>남김없는 급식판 대작전</h1>
+    <p class="lead">음식을 남기면 그 음식을 키우고 만들고 옮기는 동안 나온 탄소까지 함께 버려져요. 월요일부터 금요일까지 다섯 번의 급식을 함께 먹으며, 모두 배부르면서도 지구 온도계가 빨간 선을 넘지 않도록 배식량을 정해 보세요.</p>
+    <div class="cta"><button class="main big" data-a="go">게임 참가하기</button><button class="big" data-a="local">한 기기로 하기</button></div>
+    <p class="small" style="margin-top:10px">${roomReady?"친구들과 각자의 기기로 같은 방에 들어가 함께할 수 있어요.":R===false?"이 화면에서는 온라인 방을 열 수 없어요. 한 기기로 하기를 이용해 주세요.":"온라인 연결을 확인하는 중이에요."}</p>
+  </div></section>
+  <div class="wrap">
+  <section class="rules">
+    <div class="panel"><b>배고픔을 모른 채 배식</b><p>메뉴마다 1~3개를 받은 뒤에야 배고픔 카드가 공개돼요. 실제 급식처럼요.</p></div>
+    <div class="panel"><b>남기면 탄소가 쌓여요</b><p>남긴 토큰 1개마다 그 메뉴의 블록 수만큼 지구 온도계가 올라가요. 소불고기는 6블록, 감자조림은 1블록.</p></div>
+    <div class="panel"><b>모두 함께 이겨요</b><p>금요일까지 모두 에너지 22칸, 온도계는 30블록 이하. 추가 배식 카드 3장은 모둠이 의논해서 써요.</p></div>
+  </section></div>`}
+function chooseView(){
+  return `<div class="flow"><button class="back" data-a="home">← 처음으로</button><h2>게임 참가하기</h2><p class="hint">방을 만들어 친구들을 부르거나 이미 열린 방에 들어가요.</p>
+  <div class="choice"><button data-a="v-create" ${roomReady?"":"disabled"}><b>방 만들기</b><span>내가 방장이 되어 친구들을 기다려요</span></button>
+  <button data-a="v-join" ${roomReady?"":"disabled"}><b>방 참가하기</b><span>공개 방 목록이나 참가 코드로 들어가요</span></button></div>
+  ${roomReady?`<p class="err">${esc(V.err)}</p>`:`<p class="err">온라인 방에 연결할 수 없어요. 처음 화면의 한 기기로 하기를 이용해 주세요.</p>`}</div>`}
+function createView(){
+  return `<div class="flow"><button class="back" data-a="go">← 뒤로</button><div class="panel"><h2>방 만들기</h2>
+  <label for="nick">내 이름</label><input id="nick" maxlength="10" value="${esc(V.nick)}" placeholder="예: 지호">
+  <label for="title">방 이름</label><input id="title" maxlength="20" value="${esc(V.title)}" placeholder="예: 5학년 2반 1모둠">
+  <label>공개 설정</label><div class="seg"><button data-a="pub" data-v="1" class="${V.pub?"on":""}">공개</button><button data-a="pub" data-v="0" class="${V.pub?"":"on"}">비공개</button></div>
+  <p class="small">${V.pub?"공개 방은 방 참가하기 목록에 보여요.":"비공개 방은 참가 코드를 아는 사람만 들어올 수 있어요."}</p>
+  <p class="err">${esc(V.err)}</p><div class="bar"><span class="sp"></span><button class="main" data-a="create">방 만들기</button></div></div></div>`}
+function joinView(){
+  const list=lobbyPeers.filter(p=>!p.isMe&&p.presence&&p.presence.ad&&p.presence.ad.st==="wait"&&p.presence.ad.p);
+  return `<div class="flow"><button class="back" data-a="go">← 뒤로</button><div class="panel"><h2>방 참가하기</h2>
+  <label for="nick">내 이름</label><input id="nick" maxlength="10" value="${esc(V.nick)}" placeholder="예: 민규">
+  <div style="margin-top:16px" class="seg"><button data-a="tab" data-v="pub" class="${V.tab==="pub"?"on":""}">공개 참가</button><button data-a="tab" data-v="pri" class="${V.tab==="pri"?"on":""}">비공개 참가</button></div>
+  ${V.tab==="pub"?`<div class="rooms">${list.length?list.map(p=>{const a=p.presence.ad;return `<div class="room"><div class="t">${esc(a.t||"이름 없는 방")}<span>${Math.min(+a.n||1,4)}/4명, 방장 ${esc(a.h||"")}</span></div><button class="main" data-a="joinpub" data-c="${esc(a.c)}">참가</button></div>`}).join(""):`<p class="small">지금 열린 공개 방이 없어요. 방을 만들거나 참가 코드로 들어가 보세요.</p>`}</div>`
+  :`<label for="code">참가 코드</label><input id="code" maxlength="5" value="${esc(V.code)}" placeholder="방장에게 받은 5자리 코드" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em"><div class="bar"><span class="sp"></span><button class="main" data-a="joincode">입장하기</button></div>`}
+  <p class="err">${esc(V.err)}</p></div></div>`}
+function waitView(){
+  const ps=seatPeers(),me=myPeer();
+  return `<div class="flow"><div class="panel"><div class="step">${NET.host?"방장 대기실":"대기실"}</div><h2>${esc(NET.title||"이름 없는 방")}</h2>
+  <p class="small">참가 코드</p><div class="code">${esc(NET.code.toUpperCase())}</div>
+  <p class="small">${NET.pub?"공개 방이라 목록에도 보여요.":"비공개 방이에요. 이 코드를 친구들에게 알려 주세요."}</p>
+  ${NET.host?`<div class="seg"><button data-a="npub" data-v="1" class="${NET.pub?"on":""}">공개</button><button data-a="npub" data-v="0" class="${NET.pub?"":"on"}">비공개</button></div>`:""}
+  <div class="people">${ps.map((p,i)=>`<div class="person"><span class="dot" style="background:${i<4?COLORS[i]:"var(--line)"}"></span>${esc(p.presence.nick||"이름 없음")}${p.presence.g?`<span class="tag">방장</span>`:""}${p===me?`<span class="tag gray">나</span>`:""}${i>=4?`<span class="tag gray">관전</span>`:""}</div>`).join("")}</div>
+  <p class="small">최대 4명이 함께해요. 다섯 번째부터는 관전해요.</p>
+  <div class="bar"><button data-a="leave">나가기</button><span class="sp"></span>${NET.host?`<button class="main" data-a="start">게임 시작</button>`:`<span class="wait">방장이 시작하기를 기다리는 중</span>`}</div></div></div>`}
+
+/* ---------- 온라인 ---------- */
+function myPeer(){return NET&&NET.peers.find(p=>p.sameTab)}
+function hostPeer(){return NET&&NET.peers.find(p=>p.presence&&p.presence.g)}
+function seatPeers(){ // 방장 먼저, 나머지는 들어온 순서
+  const ps=NET.peers.filter(p=>p.presence&&p.presence.nick);
+  const h=ps.filter(p=>p.presence.g),o=ps.filter(p=>!p.presence.g).sort((a,b)=>(a.presence.at||0)-(b.presence.at||0));
+  return h.concat(o)}
+function onlineState(){
+  const hp=hostPeer();const G=hp&&hp.presence.g;if(!G)return null;if(!Array.isArray(G.seats))return{G,C:[],mySeat:-1};
+  const me=myPeer();const mySeat=G.seats?G.seats.indexOf(me&&me.peer):-1;
+  const C=G.seats.map((pid,s)=>{
+    if(s===mySeat)return NET.my;
+    const p=NET.peers.find(x=>x.peer===pid);const pr=p&&p.presence;
+    return choiceFrom(G,pr,s)});
+  return{G,C,mySeat}}
+function choiceFrom(G,pr,s){
+  const ok=pr&&pr.k===G.day+":"+G.ph;
+  const serve=ok&&Array.isArray(pr.serve)?pr.serve.map(x=>Math.max(1,Math.min(3,x|0))):[2,2,2];
+  let eat=ok&&Array.isArray(pr.eat)?pr.eat.map((x,m)=>Math.max(0,Math.min(serve[m],x|0))):defaultEat(serve,G.hun[s]||0);
+  if(sum(eat)>(G.hun[s]||0))eat=defaultEat(serve,G.hun[s]||0);
+  return{serve,eat,sd:!!(ok&&pr.sd),ed:!!(ok&&pr.ed),ex:!!(ok&&pr.ex)}}
+function pushMine(){if(!NET)return;const G=(onlineState()||{}).G;NET.G.presence({k:G?G.day+":"+G.ph:"",serve:NET.my.serve,eat:NET.my.eat,sd:NET.my.sd,ed:NET.my.ed,ex:NET.my.ex}).catch(()=>{})}
+function resetMine(G,s){
+  const keepServe=NET.my&&NET.my.k===G.day&&(G.ph==="open"||G.ph==="eat");
+  const serve=keepServe?NET.my.serve:[2,2,2];
+  NET.my={k:G.day,ph:G.ph,serve,eat:G.ph==="eat"?defaultEat(serve,G.hun[s]):[0,0,0],sd:false,ed:false,ex:false}}
+let lastG="",lastAd="";
+function hostPublish(){
+  const gs=JSON.stringify(NET.g);if(gs!==lastG){lastG=gs;NET.G.presence({g:JSON.parse(gs)}).catch(()=>{})}
+  const n=Math.min(seatPeers().length,4);
+  const ad={c:NET.code,t:NET.title,h:V.nick,n,p:NET.pub,st:NET.g.ph==="wait"?"wait":"play"};const as=JSON.stringify(ad);
+  if(as!==lastAd){lastAd=as;R.presence({ad}).catch(()=>{})}}
+function hostTick(){ // 방장이 다른 모둠원의 선택을 확인
+  const g=NET.g;if(!g||g.ph==="wait"||g.ph==="end")return;
+  const os=onlineState();if(!os)return;let ch=false;
+  if(g.ph==="eat")os.C.forEach((c,s)=>{
+    if(g.extra[s]&&!extraOk(g,c,s)){g.extra[s]=false;g.cards++;ch=true}
+    if(c.ex&&!g.extra[s]&&g.cards>0&&extraOk(g,c,s)){g.extra[s]=true;g.cards--;ch=true}});
+  if(g.ph==="serve"&&os.C.every(c=>c.sd)){hostNext();return}
+  if(g.ph==="eat"&&os.C.every(c=>c.ed)){hostNext();return}
+  if(ch)hostPublish()}
+function hostNext(){
+  const g=NET.g;
+  if(g.ph==="menu"){g.ph="serve"}
+  else if(g.ph==="serve"){g.ph="open"}
+  else if(g.ph==="open"){g.hun=H.hunger.splice(0,g.n);g.ph="eat"}
+  else if(g.ph==="eat"){const os=onlineState();endDay(g,os.C);if(g.ph==="menu")g.today=H.deck.splice(0,3)}
+  hostPublish()}
+function hostStart(){
+  const seats=seatPeers().slice(0,4);
+  const n=seats.length;H={deck:shuffle(MENUS.map((m,i)=>i)),hunger:shuffle([3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6,7,7,7,7])};
+  NET.g=Object.assign(newGame(n),{title:NET.title,seats:seats.map(p=>p.peer),names:seats.map(p=>String(p.presence.nick||"모둠원").slice(0,10))});
+  NET.g.today=H.deck.splice(0,3);hostPublish()}
+
+async function createRoom(){
+  const nick=(document.getElementById("nick").value||"").trim(),title=(document.getElementById("title").value||"").trim();
+  V.nick=nick;V.title=title;if(!nick){V.err="내 이름을 적어 주세요.";return draw()}
+  const code=Array.from({length:5},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*31)]).join("");
+  try{await enter(code,true,title||nick+"의 방",V.pub)}catch(e){V.err="방을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.";draw()}}
+async function joinRoom(code){
+  const nick=(document.getElementById("nick").value||"").trim();V.nick=nick;
+  if(!nick){V.err="내 이름을 적어 주세요.";return draw()}
+  code=(code||"").trim().toLowerCase();if(!/^[a-z0-9]{5}$/.test(code)){V.err="참가 코드 5자리를 확인해 주세요.";return draw()}
+  V.err="방을 찾는 중이에요…";draw();
+  try{await enter(code,false)}catch(e){V.err="방에 들어가지 못했어요.";return draw()}
+  setTimeout(()=>{if(NET&&!NET.host&&!hostPeer()){leave();V.err="그 코드의 방을 찾을 수 없어요.";V.view="join";draw()}},7000)}
+async function enter(code,host,title,pub){
+  const G=await R.join("gp-"+code);
+  NET={G,code,host,title:title||"",pub:!!pub,peers:[],my:{k:-1,ph:"",serve:[2,2,2],eat:[0,0,0],sd:false,ed:false,ex:false},g:null};
+  if(host)NET.g={ph:"wait",title:NET.title};
+  G.onPeers(ch=>{NET&&(NET.peers=ch.peers.slice());onNet()},()=>{});
+  await G.presence(Object.assign({nick:V.nick,at:Date.now()},host?{g:NET.g}:{}));
+  if(host)hostPublish();
+  V.view="room";V.err="";draw()}
+function onNet(){
+  if(!NET)return;
+  if(NET.host){if(NET.g.ph==="wait")hostPublish();else hostTick()}
+  const hp=hostPeer();
+  if(!NET.host&&hp){NET.title=hp.presence.g.title||NET.title;const ad=lobbyPeers.find(p=>p.peer===hp.peer);if(ad&&ad.presence.ad){NET.title=ad.presence.ad.t;NET.pub=!!ad.presence.ad.p}}
+  if(!NET.host&&NET.seenHost&&!hp&&!NET.lostAt){NET.lostAt=Date.now();const me=NET;setTimeout(()=>{if(NET===me&&me.lostAt&&!hostPeer()){leave();V.view="choose";V.err="방장이 방을 나가서 게임이 끝났어요.";draw()}},6000)}
+  if(hp){NET.seenHost=true;NET.lostAt=0}
+  const os=onlineState();
+  if(os&&os.mySeat>=0&&(NET.my.k!==os.G.day||NET.my.ph!==os.G.ph)){resetMine(os.G,os.mySeat);pushMine()}
+  draw()}
+function leave(){if(!NET)return;lastG="";lastAd="";try{NET.G.leave()}catch(e){}if(NET.host&&R)R.presence({ad:null}).catch(()=>{});NET=null;H=null}
+
+/* ---------- 그리기 ---------- */
+function draw(){
+  const keep=document.activeElement&&document.activeElement.id,val=keep&&document.activeElement.value;
+  let h="";
+  if(V.view==="intro")h=intro();
+  else if(V.view==="choose")h=chooseView();
+  else if(V.view==="create")h=createView();
+  else if(V.view==="join")h=joinView();
+  else if(V.view==="local")h=board(L.G,L.C,()=>true,true,L.G.names,"한 기기로 하기, 4명이 돌아가며");
+  else if(V.view==="room"){
+    const os=onlineState();
+    if(!os||os.G.ph==="wait")h=waitView();
+    else{const names=os.G.names;h=board(os.G,os.C,s=>s===os.mySeat,NET.host,names,`${esc(NET.title||"온라인 방")}, 코드 ${esc(NET.code.toUpperCase())}${os.mySeat<0?", 관전 중":""}`)+`<div class="wrap" style="padding-bottom:32px"><button data-a="leave">방 나가기</button></div>`}
+  }
+  app.innerHTML=h;
+  if(keep){const el=document.getElementById(keep);if(el){el.focus();if(val!=null&&el.value!==val)el.value=val}}
+}
+
+/* ---------- 조작 ---------- */
+function startLocal(){
+  const deck=shuffle(MENUS.map((m,i)=>i)),hunger=shuffle([3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6,7,7,7,7]);
+  const G=Object.assign(newGame(4),{names:["모둠원 1","모둠원 2","모둠원 3","모둠원 4"]});G.today=deck.splice(0,3);
+  L={G,deck,hunger,C:[0,1,2,3].map(()=>({serve:[2,2,2],eat:[0,0,0],ex:false}))};V.view="local";draw()}
+function localAct(a,s,m,d){
+  const G=L.G,C=L.C;
+  if(a==="flip")G.open[m]=true;
+  else if(a==="sv")C[s].serve[m]=Math.max(1,Math.min(3,C[s].serve[m]+d));
+  else if(a==="et"){C[s].eat[m]+=d;if(G.extra[s]){G.extra[s]=false;G.cards++}}
+  else if(a==="ex"){if(G.cards>0&&extraOk(G,C[s],s)){G.extra[s]=true;G.cards--}}
+  else if(a==="next"){
+    if(G.ph==="menu")G.ph="serve";
+    else if(G.ph==="serve")G.ph="open";
+    else if(G.ph==="open"){G.hun=L.hunger.splice(0,4);C.forEach((c,s)=>c.eat=defaultEat(c.serve,G.hun[s]));G.ph="eat"}
+    else if(G.ph==="eat"){endDay(G,C);if(G.ph==="menu"){G.today=L.deck.splice(0,3);C.forEach(c=>{c.serve=[2,2,2];c.eat=[0,0,0]})}}}
+  else if(a==="again")return startLocal();
+  draw()}
+function netAct(a,s,m,d){
+  const os=onlineState();
+  if(NET.host&&os){const g=NET.g;
+    if(a==="flip"){g.open[m]=true;return hostPublish()}
+    if(a==="next")return hostNext();
+    if(a==="again")return hostStart()}
+  if(!os||s!==os.mySeat)return;const my=NET.my;
+  if(a==="sv")my.serve[m]=Math.max(1,Math.min(3,my.serve[m]+d));
+  else if(a==="sd")my.sd=true;
+  else if(a==="et"){my.eat[m]=Math.max(0,Math.min(my.serve[m],my.eat[m]+d));my.ex=false}
+  else if(a==="ex")my.ex=true;
+  else if(a==="ed")my.ed=true;
+  pushMine();draw()}
+
+app.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b||b.disabled)return;
+  const a=b.dataset.a,s=+b.dataset.s,m=+(b.dataset.m??b.dataset.i),d=+b.dataset.d;
+  if(a==="go"){V.view="choose";V.err="";return draw()}
+  if(a==="home"){V.view="intro";return draw()}
+  if(a==="local")return startLocal();
+  if(a==="v-create"){V.view="create";V.err="";return draw()}
+  if(a==="v-join"){V.view="join";V.err="";return draw()}
+  if(a==="pub"){V.nick=(document.getElementById("nick")||{}).value||V.nick;V.title=(document.getElementById("title")||{}).value||V.title;V.pub=b.dataset.v==="1";return draw()}
+  if(a==="tab"){V.nick=(document.getElementById("nick")||{}).value||V.nick;V.tab=b.dataset.v;V.err="";return draw()}
+  if(a==="create")return createRoom();
+  if(a==="joinpub")return joinRoom(b.dataset.c);
+  if(a==="joincode"){V.code=document.getElementById("code").value;return joinRoom(V.code)}
+  if(a==="npub"){NET.pub=b.dataset.v==="1";hostPublish();return draw()}
+  if(a==="start")return hostStart();
+  if(a==="leave"){leave();V.view="choose";return draw()}
+  if(V.view==="local")return localAct(a,s,m,d);
+  if(V.view==="room")return netAct(a,s,m,d);
+});
+app.addEventListener("input",ev=>{const id=ev.target.id;if(id==="nick")V.nick=ev.target.value;if(id==="title")V.title=ev.target.value;if(id==="code")V.code=ev.target.value});
+app.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="code"){V.code=ev.target.value;joinRoom(V.code)}});
+window.addEventListener("pagehide",leave);
+
+draw();
+(async()=>{
+  try{R=window.PeerRoom?await window.PeerRoom.use():null}catch(e){R=null}
+  if(!R){R=false;return draw()}
+  roomReady=true;
+  let lastList="";R.onPeers(ch=>{lobbyPeers=ch.peers.slice();const ls=JSON.stringify(lobbyPeers.map(p=>p.presence&&p.presence.ad||null));if(ls===lastList)return;lastList=ls;if(V.view==="join"||(NET&&!NET.host))draw()},()=>{});
+  draw();
+})();
+}
+</script>
+</body>
+</html>

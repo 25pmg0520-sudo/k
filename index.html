@@ -8,9 +8,9 @@
 /* 부여 엽전 퀘스트와 같은 앱 화면 구조: 위 상태바, 가는 선, 그림자 없는 면, 한 가지 강조색
    식판 은회색 바탕 위에 먹색 글자, 에너지는 초록, 탄소 기준선은 빨강 하나만 쓴다
    글꼴은 Paperlogy 세 굵기 */
-@font-face{font-family:"Paperlogy";src:url("fonts/Paperlogy-4Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Paperlogy";src:url("fonts/Paperlogy-6SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Paperlogy";src:url("fonts/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("Paperlogy-4Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("Paperlogy-6SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f4f2,#111614);--card:light-dark(#ffffff,#18201d);--tray:light-dark(#e7eae7,#222b28);
 --ink:light-dark(#16201c,#e9eeeb);--sub:light-dark(#69736f,#97a39e);--line:light-dark(#dde1dd,#2b3532);
@@ -49,7 +49,7 @@ h2{font-size:22px;margin:2px 0 6px;line-height:1.25;font-weight:800;letter-spaci
 .rules .panel{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
 .rules .panel b{font-size:15px;font-weight:800}
 .rules .panel p{margin:0;color:var(--sub);font-size:14px}
-.cover{position:relative;min-height:calc(min(100vw,1700px) * .611 + 250px);background:var(--bg) url("img/hero.jpg") center bottom/min(100%,1700px) auto no-repeat;border-bottom:1px solid var(--line)}
+.cover{position:relative;min-height:calc(min(100vw,1700px) * .611 + 250px);background:var(--bg) url("hero.jpg") center bottom/min(100%,1700px) auto no-repeat;border-bottom:1px solid var(--line)}
 .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0,var(--bg) 250px,color-mix(in srgb,var(--bg) 0%,transparent) 400px)}
 .cover-in{position:relative;max-width:620px;margin:0 auto;padding:40px 16px 0}
 .mascot{display:flex;align-items:center;gap:12px;margin:0 0 14px}.mascot img{width:84px;height:auto;flex:none}.mascot span{position:relative;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--sub)}.mascot span::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;background:#fff;border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateY(-50%) rotate(45deg)}.end-ms{display:block;width:120px;height:auto;margin:0 auto 6px}
@@ -123,8 +123,8 @@ aside{display:grid;gap:16px;align-content:start}
 @media(max-width:600px){.rules .panel{grid-template-columns:minmax(0,1fr);gap:2px}aside{grid-template-columns:minmax(0,1fr)}.pl{grid-template-columns:repeat(3,minmax(0,1fr))}.pl .who{grid-column:1/-1}.pl .res{grid-column:1/-1;text-align:left}.menu{min-height:116px}.menu .nm{font-size:14px}.art{grid-template-columns:minmax(0,1fr) 56px}.art .cell{height:88px}.cta{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.etrack span{transition:none}}
 </style>
-<script src="lib/peerjs.min.js"></script>
-<script src="lib/net.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -183,7 +183,7 @@ function board(G,C,ctl,host,names,note){
   let st="";
   if(G.ph==="end"){
     const win=G.end==="win";
-    st=`<div class="end"><img class="end-ms" src="img/sakssak_${win?"happy":"worry"}.svg" alt="싹싹이"><div class="step">${G.end==="carbon"?d+" 급식 중":"금요일 급식 끝"}</div><h2 class="${win?"win":"lose"}">${win?"모두 성공!":"다시 도전!"}</h2>
+    st=`<div class="end"><img class="end-ms" src="sakssak_${win?"happy":"worry"}.svg" alt="싹싹이"><div class="step">${G.end==="carbon"?d+" 급식 중":"금요일 급식 끝"}</div><h2 class="${win?"win":"lose"}">${win?"모두 성공!":"다시 도전!"}</h2>
     <p class="hint">${win?`모두 에너지 ${GOAL}칸 이상, 온도계 ${G.blocks}블록으로 지구를 지켰어요.`:G.end==="carbon"?`남긴 음식의 탄소가 ${G.blocks}블록 쌓여 빨간 선을 넘었어요.`:`에너지 ${GOAL}칸을 채우지 못한 모둠원이 있어요.`}</p>
     ${host?`<button class="main" data-a="again">다시 하기</button>`:`<p class="wait">방장이 새 게임을 시작하면 이어서 할 수 있어요.</p>`}</div>`;
   }else if(G.ph==="menu"){
@@ -227,7 +227,7 @@ function board(G,C,ctl,host,names,note){
 /* ---------- 소개와 참가 화면 ---------- */
 function intro(){
   return `<section class="cover"><div class="cover-in">
-    <div class="mascot"><img src="img/sakssak.svg" alt="마스코트 싹싹이"><span>안녕! 나는 싹싹이야. 오늘 급식도 남김없이 싹싹 비워 보자!</span></div>
+    <div class="mascot"><img src="sakssak.svg" alt="마스코트 싹싹이"><span>안녕! 나는 싹싹이야. 오늘 급식도 남김없이 싹싹 비워 보자!</span></div>
     <div class="step">초등 고학년 4인 협력 보드게임</div><h1>남김없는 급식판 대작전</h1>
     <p class="lead">음식을 남기면 그 음식을 키우고 만들고 옮기는 동안 나온 탄소까지 함께 버려져요. 월요일부터 금요일까지 다섯 번의 급식을 함께 먹으며, 모두 배부르면서도 지구 온도계가 빨간 선을 넘지 않도록 배식량을 정해 보세요.</p>
     <div class="cta"><button class="main big" data-a="go">게임 참가하기</button><button class="big" data-a="local">한 기기로 하기</button></div>
